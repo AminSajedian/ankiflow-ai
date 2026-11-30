@@ -7,6 +7,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, Stack } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Animated, FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
 export default function DeckList() {
@@ -17,6 +18,7 @@ export default function DeckList() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   // Animation value for list items
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
@@ -217,7 +219,7 @@ export default function DeckList() {
         data={visibleDecks}
         keyExtractor={(item) => item}
         renderItem={renderDeckItem}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: 24 + bottomInset }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>

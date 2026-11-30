@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Link, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Note interface with creation date
 interface Note {
@@ -20,6 +21,7 @@ export default function NoteList() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const textColor = useThemeColor({}, "text");
   const backgroundColor = useThemeColor({}, "background");
   const tint = useThemeColor({}, 'tint');
@@ -139,6 +141,7 @@ export default function NoteList() {
       ) : (
         <FlatList
           data={filteredNotes}
+          contentContainerStyle={{ paddingBottom: bottomInset }}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <Link

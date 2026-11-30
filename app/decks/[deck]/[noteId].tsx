@@ -17,6 +17,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 
 // Define interfaces
@@ -44,6 +45,10 @@ export default function NoteEditor() {
 
   // Animation ref
   const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  // Edge-to-edge draws behind the navigation bar; keep the FAB and the last
+  // field above it.
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   // --- Theme hooks (grouped together to keep hook order stable) ---
   const textColor = useThemeColor({}, "text");
@@ -232,7 +237,7 @@ export default function NoteEditor() {
       >
         <ScrollView
           style={[styles.container, { backgroundColor }]}
-          contentContainerStyle={styles.contentContainer}
+          contentContainerStyle={[styles.contentContainer, { paddingBottom: 96 + bottomInset }]}
           showsVerticalScrollIndicator={false}
         >
           {/* Add Stack.Screen with save button in header */}
@@ -471,7 +476,7 @@ export default function NoteEditor() {
           onPress={saveNote}
           style={({ pressed }) => [
             styles.fabSaveButton,
-            { backgroundColor: "green", shadowColor },
+            { backgroundColor: "green", shadowColor, bottom: 25 + bottomInset },
             pressed && { backgroundColor: fabPressedBg },
           ]}
           hitSlop={16}

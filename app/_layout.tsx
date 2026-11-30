@@ -8,12 +8,14 @@ import {
 } from "@react-navigation/native";
 import { Stack } from "expo-router";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from 'react-native-toast-message';
 
 export default function AnkiLayout() {
   const colorScheme = useColorScheme();
   const backgroundColor = useThemeColor({}, "background");
   const headerTintColor = useThemeColor({}, "text");
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   // changed: explicit toast backgrounds that adapt to light/dark using useThemeColor overrides
   const successBg = useThemeColor({ light: '#4CAF50', dark: '#2e7d32' }, 'background');
@@ -65,7 +67,7 @@ export default function AnkiLayout() {
             </Stack>
             <Toast
               position='bottom'
-              bottomOffset={20}
+              bottomOffset={20 + bottomInset}
             />
           </View>
         </ThemeProvider>
