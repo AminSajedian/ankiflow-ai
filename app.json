@@ -2,7 +2,7 @@
   "expo": {
     "name": "AnkiFlow AI",
     "slug": "ankiflow-ai",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ankiflowai",
@@ -52,7 +52,19 @@
             "buildToolsVersion": "36.0.0"
           }
         }
-      ]
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/ionicons.ttf",
+            "./assets/fonts/material.ttf",
+            "./assets/fonts/material-community.ttf"
+          ]
+        }
+      ],
+      "expo-web-browser",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
