@@ -8,17 +8,26 @@ const AI_API_KEY_IDENTIFIER = "gemini_api_key";
 
 // Tried in order: the next model is used when one is retired (HTTP 404, as
 // gemini-2.0-flash-001 was in June 2026), overloaded (HTTP 503), rate limited
-// (HTTP 429) or doesn't answer within GEMINI_TIMEOUT_MS. The "-latest" aliases
-// keep the app working after the pinned model is retired.
-const GEMINI_MODELS = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-flash-lite-latest"];
-const GEMINI_TIMEOUT_MS = 25000;
+// (HTTP 429), rejects the request (HTTP 400) or doesn't answer within
+// GEMINI_TIMEOUT_MS. Flash-Lite comes first: a flashcard field needs one short
+// line, it answers in under a second, and in December 2026 the Flash models
+// were often overloaded for minutes at a time. The "-latest" aliases follow
+// new releases, so the list survives a model being retired.
+const GEMINI_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+const GEMINI_TIMEOUT_MS = 15000;
 
+// A bad key fails the same way on every model, so don't retry it.
 const isRetryableError = (error: unknown) =>
   error instanceof Error &&
-  (error.name === "AbortError" || /\b(404|503|429)\b|NOT_FOUND|UNAVAILABLE|RESOURCE_EXHAUSTED|abort/i.test(error.message));
+  !/API_KEY|API key/i.test(error.message) &&
+  (error.name === "AbortError" ||
+    /\b(400|404|503|429)\b|INVALID_ARGUMENT|NOT_FOUND|UNAVAILABLE|RESOURCE_EXHAUSTED|abort/i.test(error.message));
 
-// Flashcards need short answers fast: no thinking, a hard cap on length, and
-// plain text because Anki shows Markdown symbols as-is.
+// Flashcards need short answers: the system instruction keeps them to one
+// line of plain text, because Anki shows Markdown symbols as-is. No thinking
+// config or token cap is sent: Gemini 3 models reject thinkingBudget: 0 with
+// HTTP 400, and the thinking levels each model accepts differ (Flash rejects
+// MINIMAL). With thinking on, a token cap could also cut the answer to nothing.
 const FLASHCARD_SYSTEM_INSTRUCTION = `You write the content of a single field of an Anki flashcard.
 Rules:
 - Reply with the field content only: no preamble, no options, no explanations, no follow-up questions.
@@ -38,15 +47,13 @@ const generateWithFallback = async (ai: GoogleGenAI, contents: string) => {
         config: {
           abortSignal: controller.signal,
           systemInstruction: FLASHCARD_SYSTEM_INSTRUCTION,
-          thinkingConfig: { thinkingBudget: 0 },
-          maxOutputTokens: 300,
         },
       });
     } catch (error) {
       if (!isRetryableError(error)) throw error;
       console.warn(`Gemini model ${model} is unavailable, trying the next one`);
-      lastError = controller.signal.aborted
-        ? new Error("Gemini is taking too long to respond. Please try again.")
+      lastError = controller.signal.aborted || /\b503\b|UNAVAILABLE/i.test((error as Error).message)
+        ? new Error("Gemini is busy right now. Please try again in a few minutes.")
         : error;
     } finally {
       clearTimeout(timeoutId);
